@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TokenTrim by Meterline
 
-## Getting Started
+**Live URL:** _coming on Day 4 (Vercel)_
 
-First, run the development server:
+TokenTrim is a free LLM cost optimizer for engineers and founders who picked a
+model at launch and never revisited the bill. Describe your workload — model,
+volume, token sizes, task type — and it shows what you spend today, which
+cheaper model meets your quality bar, and which prompt-caching, batch-pricing
+and routing levers you are missing. Every price traces to the provider's
+official pricing page (see [PRICING_SOURCES.md](PRICING_SOURCES.md)); the cost
+math is deterministic code, never an LLM.
+
+Built for the Meterline (fictional company) Web Development Intern assignment,
+Round 1, December 2026.
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm test           # vitest unit tests (cost engine, intake validation)
+npm run typecheck  # tsc --noEmit
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy `.env.example` to `.env.local`. None are needed for the manual form and
+cost engine; the plain-English intake, lead capture and email need:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Used for |
+|---|---|
+| `GROQ_API_KEY` | Plain-English workload intake (server-side only) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Storing reports and leads |
+| `RESEND_API_KEY` | Transactional email with the report link |
 
-## Learn More
+No secret is ever exposed to the client bundle; all keys are read in server
+route handlers only.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Deployed on Vercel from the `main` branch. Set the environment variables above
+in the Vercel project settings, then `vercel --prod` (or push to `main`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How it works
 
-## Deploy on Vercel
+- `src/lib/engine.ts` — pure, deterministic cost engine. Levers apply in a
+  fixed waterfall (downgrade → caching → batch → routing → Meterline 20%
+  committed capacity), each priced on what the previous lever left, so savings
+  are never double-counted.
+- `src/lib/models.ts` — model catalogue with list prices copied from official
+  pricing pages on 2026-12-22.
+- `src/components/WorkloadForm.tsx` — multi-line workload input, persisted to
+  localStorage.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design and trade-offs, and
+[BUILD_LOG.md](BUILD_LOG.md) for the day-by-day build.
