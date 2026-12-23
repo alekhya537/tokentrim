@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import { MODELS } from "@/lib/models";
 import { analyseReport } from "@/lib/engine";
+import type { InferredField } from "@/lib/intake";
 import { QualityRequirement, TaskType, WorkloadLine } from "@/lib/types";
+import IntakeBox from "./IntakeBox";
+import ResultsView from "./ResultsView";
 
 const STORAGE_KEY = "tokentrim-workload-v1";
 
@@ -38,12 +41,15 @@ function newLine(id = "line-1"): WorkloadLine {
   };
 }
 
-const usd = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-
 export default function WorkloadForm() {
   const [lines, setLines] = useState<WorkloadLine[]>([newLine()]);
   const [hydrated, setHydrated] = useState(false);
+  // Fields the plain-English intake guessed, per line id. Editing a field
+  // clears its mark: it is the user's number now, not the model's.
+  const [inferred, setInferred] = useState<Record<string, InferredField[]>>({});
+  // After an extraction, results stay hidden until the user reviews the
+  // filled-in form and confirms (brief: review before any cost is calculated).
+  const [awaitingReview, setAwaitingReview] = useState(false);
 
   // Form state persists across reloads (brief requirement).
   useEffect(() => {
@@ -68,8 +74,30 @@ export default function WorkloadForm() {
     if (hydrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
   }, [lines, hydrated]);
 
-  const update = (id: string, patch: Partial<WorkloadLine>) =>
+  const update = (id: string, patch: Partial<WorkloadLine>) => {
     setLines((prev) => prev.map((l) => (l.id === id ? { ...l, ...patch } : l)));
+    setInferred((prev) => {
+      if (!prev[id]) return prev;
+      const edited = Object.keys(patch) as InferredField[];
+      return { ...prev, [id]: prev[id].filter((f) => !edited.includes(f)) };
+    });
+  };
+
+  const onExtracted = (
+    extracted: WorkloadLine[],
+    extractedInferred: Record<string, InferredField[]>,
+  ) => {
+    setLines(extracted);
+    setInferred(extractedInferred);
+    setAwaitingReview(true);
+  };
+
+  const inferredTag = (lineId: string, field: InferredField) =>
+    inferred[lineId]?.includes(field) ? (
+      <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        inferred — check this
+      </span>
+    ) : null;
 
   const report = analyseReport(lines, MODELS);
 
@@ -79,6 +107,20 @@ export default function WorkloadForm() {
 
   return (
     <section aria-label="Your LLM workload" className="w-full">
+      <IntakeBox onExtracted={onExtracted} />
+      {awaitingReview && (
+        <div
+          role="status"
+          className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
+        >
+          <strong>Check what we filled in.</strong> Values marked{" "}
+          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold dark:bg-amber-900">
+            inferred — check this
+          </span>{" "}
+          are guesses from your description, not numbers you gave us. Edit anything
+          that looks wrong, then calculate.
+        </div>
+      )}
       <div className="space-y-6">
         {lines.map((line, i) => (
           <fieldset
@@ -91,7 +133,7 @@ export default function WorkloadForm() {
             </legend>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div>
-                <label className={labelCls} htmlFor={`label-${line.id}`}>Name (optional)</label>
+                <label className={labelCls} htmlFor={`label-${line.id}`}>Name (optional){inferredTag(line.id, "label")}</label>
                 <input
                   id={`label-${line.id}`}
                   className={inputCls}
@@ -101,7 +143,7 @@ export default function WorkloadForm() {
                 />
               </div>
               <div>
-                <label className={labelCls} htmlFor={`model-${line.id}`}>Current model</label>
+                <label className={labelCls} htmlFor={`model-${line.id}`}>Current model{inferredTag(line.id, "modelId")}</label>
                 <select
                   id={`model-${line.id}`}
                   className={inputCls}
@@ -116,7 +158,7 @@ export default function WorkloadForm() {
                 </select>
               </div>
               <div>
-                <label className={labelCls} htmlFor={`task-${line.id}`}>Task type</label>
+                <label className={labelCls} htmlFor={`task-${line.id}`}>Task type{inferredTag(line.id, "taskType")}</label>
                 <select
                   id={`task-${line.id}`}
                   className={inputCls}
@@ -129,7 +171,7 @@ export default function WorkloadForm() {
                 </select>
               </div>
               <div>
-                <label className={labelCls} htmlFor={`req-${line.id}`}>Requests / month</label>
+                <label className={labelCls} htmlFor={`req-${line.id}`}>Requests / month{inferredTag(line.id, "requestsPerMonth")}</label>
                 <input
                   id={`req-${line.id}`}
                   type="number"
@@ -140,7 +182,7 @@ export default function WorkloadForm() {
                 />
               </div>
               <div>
-                <label className={labelCls} htmlFor={`in-${line.id}`}>Avg input tokens / request</label>
+                <label className={labelCls} htmlFor={`in-${line.id}`}>Avg input tokens / request{inferredTag(line.id, "avgInputTokens")}</label>
                 <input
                   id={`in-${line.id}`}
                   type="number"
@@ -151,7 +193,7 @@ export default function WorkloadForm() {
                 />
               </div>
               <div>
-                <label className={labelCls} htmlFor={`out-${line.id}`}>Avg output tokens / request</label>
+                <label className={labelCls} htmlFor={`out-${line.id}`}>Avg output tokens / request{inferredTag(line.id, "avgOutputTokens")}</label>
                 <input
                   id={`out-${line.id}`}
                   type="number"
@@ -162,7 +204,7 @@ export default function WorkloadForm() {
                 />
               </div>
               <div>
-                <label className={labelCls} htmlFor={`quality-${line.id}`}>Quality requirement</label>
+                <label className={labelCls} htmlFor={`quality-${line.id}`}>Quality requirement{inferredTag(line.id, "quality")}</label>
                 <select
                   id={`quality-${line.id}`}
                   className={inputCls}
@@ -177,6 +219,7 @@ export default function WorkloadForm() {
               <div>
                 <label className={labelCls} htmlFor={`prefix-${line.id}`}>
                   Repeated prefix share: {Math.round(line.repeatedPrefixShare * 100)}%
+                  {inferredTag(line.id, "repeatedPrefixShare")}
                 </label>
                 <input
                   id={`prefix-${line.id}`}
@@ -192,6 +235,7 @@ export default function WorkloadForm() {
               <div>
                 <label className={labelCls} htmlFor={`batch-${line.id}`}>
                   Can wait 24h (batch): {Math.round(line.batchableShare * 100)}%
+                  {inferredTag(line.id, "batchableShare")}
                 </label>
                 <input
                   id={`batch-${line.id}`}
@@ -226,29 +270,17 @@ export default function WorkloadForm() {
         + Add another workload
       </button>
 
-      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3" aria-live="polite">
-        <div className="rounded-xl bg-neutral-100 p-4 dark:bg-neutral-900">
-          <p className="text-xs uppercase tracking-wide text-neutral-500">You spend today</p>
-          <p className="mt-1 text-3xl font-bold">{usd(report.currentMonthlyCost)}<span className="text-base font-normal">/mo</span></p>
-        </div>
-        <div className="rounded-xl bg-emerald-50 p-4 dark:bg-emerald-950">
-          <p className="text-xs uppercase tracking-wide text-emerald-700 dark:text-emerald-400">Optimised</p>
-          <p className="mt-1 text-3xl font-bold text-emerald-800 dark:text-emerald-300">{usd(report.optimisedMonthlyCost)}<span className="text-base font-normal">/mo</span></p>
-        </div>
-        <div className="rounded-xl bg-emerald-600 p-4 text-white">
-          <p className="text-xs uppercase tracking-wide text-emerald-100">You could save</p>
-          <p className="mt-1 text-3xl font-bold">{usd(report.annualSaving)}<span className="text-base font-normal">/yr</span></p>
-        </div>
-      </div>
-
-      <ul className="mt-6 space-y-2 text-sm">
-        {report.lines.map((r) => (
-          <li key={r.line.id} className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-800">
-            <strong>{r.line.label || TASK_LABELS[r.line.taskType]}</strong>: {usd(r.currentMonthlyCost)}/mo on{" "}
-            {r.currentModel.name} → {usd(r.optimisedMonthlyCost)}/mo. {r.recommendationReason}
-          </li>
-        ))}
-      </ul>
+      {awaitingReview ? (
+        <button
+          type="button"
+          onClick={() => setAwaitingReview(false)}
+          className="mt-8 rounded-md bg-emerald-600 px-6 py-3 text-base font-semibold text-white hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
+        >
+          Looks right — calculate my savings
+        </button>
+      ) : (
+        <ResultsView report={report} />
+      )}
     </section>
   );
 }
