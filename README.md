@@ -52,7 +52,12 @@ in the Vercel project settings, then `vercel --prod` (or push to `main`).
 - `src/lib/models.ts` — model catalogue with list prices copied from official
   pricing pages on 2026-12-22.
 - `src/components/WorkloadForm.tsx` — multi-line workload input, persisted to
-  localStorage.
+  localStorage, with inferred-field marking and review-before-costing.
+- `src/lib/intake.ts` + `src/app/api/intake/route.ts` — plain-English intake
+  via Groq structured outputs, Zod-validated, with manual-form fallback.
+  Prompt and rationale in [PROMPTS.md](PROMPTS.md).
+- `src/components/ResultsView.tsx` — headline numbers, lever chart, top-3
+  model comparison per workload.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design and trade-offs, and
 [BUILD_LOG.md](BUILD_LOG.md) for the day-by-day build.
