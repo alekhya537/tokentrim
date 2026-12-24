@@ -1,6 +1,7 @@
 "use client";
 
-import { LeverBreakdown, ReportResult } from "@/lib/types";
+import { LeverBreakdown, ReportResult, WorkloadLine } from "@/lib/types";
+import LeadCapture from "./LeadCapture";
 
 const usd = (n: number) =>
   n.toLocaleString("en-US", {
@@ -54,7 +55,14 @@ function LeverChart({ levers, monthlySaving }: { levers: LeverBreakdown; monthly
   );
 }
 
-export default function ResultsView({ report }: { report: ReportResult }) {
+export default function ResultsView({
+  report,
+  lines,
+}: {
+  report: ReportResult;
+  /** Present on the home page (enables save/share); absent on public /r/[id]. */
+  lines?: WorkloadLine[];
+}) {
   const bigSaving = report.monthlySaving > 1000;
   const smallSaving = report.monthlySaving < 50;
 
@@ -122,6 +130,8 @@ export default function ResultsView({ report }: { report: ReportResult }) {
           </a>
         </div>
       )}
+
+      {lines && <LeadCapture lines={lines} monthlySaving={report.monthlySaving} />}
 
       <div className="mt-8">
         <LeverChart levers={report.levers} monthlySaving={report.monthlySaving} />

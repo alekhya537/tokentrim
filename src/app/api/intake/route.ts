@@ -6,6 +6,7 @@ import {
   intakeRequestSchema,
   parseIntakeResponse,
 } from "@/lib/intake";
+import { clientIp, RateLimiter } from "@/lib/rate-limit";
 
 /**
  * Plain-English intake endpoint. Server-side only: the Groq key never reaches
@@ -33,24 +34,12 @@ const DAILY_CAP = Number(process.env.INTAKE_DAILY_CAP ?? 500);
 const INTAKE_MODEL = process.env.GROQ_INTAKE_MODEL ?? "openai/gpt-oss-20b";
 const TIMEOUT_MS = 15_000;
 
-const hitsByIp = new Map<string, number[]>();
+const limiter = new RateLimiter(RATE_LIMIT_PER_HOUR, 3_600_000);
 let dailyCount = 0;
 let dailyWindowStart = Date.now();
 
 function fallback(message: string, status: number) {
   return NextResponse.json({ fallback: true, message }, { status });
-}
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hitsByIp.get(ip) ?? []).filter((t) => now - t < 3_600_000);
-  if (recent.length >= RATE_LIMIT_PER_HOUR) {
-    hitsByIp.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  hitsByIp.set(ip, recent);
-  return false;
 }
 
 function dailyCapHit(): boolean {
@@ -80,9 +69,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (rateLimited(ip)) {
+  if (limiter.isLimited(clientIp(request.headers))) {
     return fallback(
       "That is a lot of extractions in an hour. The manual form below still works.",
       429,

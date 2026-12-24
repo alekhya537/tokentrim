@@ -279,7 +279,7 @@ export default function WorkloadForm() {
           Looks right — calculate my savings
         </button>
       ) : (
-        <ResultsView report={report} />
+        <ResultsView report={report} lines={lines} />
       )}
     </section>
   );
