@@ -34,9 +34,18 @@ cost engine; the plain-English intake, lead capture and email need:
 | `GROQ_API_KEY` | Plain-English workload intake (server-side only) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Storing reports and leads |
 | `RESEND_API_KEY` | Transactional email with the report link |
+| `RESEND_FROM` | Optional sender; default `onboarding@resend.dev` only delivers to the Resend account owner — verify a domain in Resend to email real users |
+| `NEXT_PUBLIC_SITE_URL` | Optional public base URL for OG/metadata links |
 
 No secret is ever exposed to the client bundle; all keys are read in server
-route handlers only.
+route handlers only. Without Supabase/Resend keys the app still runs: reports
+are kept in server memory (not durable) and the shareable link is shown
+on screen instead of emailed — the API response states which happened.
+
+Database setup: create a free Supabase project and run
+[`supabase/schema.sql`](supabase/schema.sql) once in its SQL editor. Tables
+have row-level security enabled with no public policies; only the
+server-side service-role key can touch them.
 
 ## Deploy
 
@@ -58,6 +67,13 @@ in the Vercel project settings, then `vercel --prod` (or push to `main`).
   Prompt and rationale in [PROMPTS.md](PROMPTS.md).
 - `src/components/ResultsView.tsx` — headline numbers, lever chart, top-3
   model comparison per workload.
+- `src/app/api/leads/route.ts` + `src/lib/store.ts` + `src/lib/email.ts` —
+  lead capture after results, server-side recomputation (client totals are
+  never trusted), Supabase storage, Resend email, per-IP rate limit and a
+  honeypot field.
+- `src/app/r/[id]/` — public shareable report (email/company/labels
+  stripped) with a dynamically generated OG/Twitter image showing the
+  savings figure.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design and trade-offs, and
 [BUILD_LOG.md](BUILD_LOG.md) for the day-by-day build.
