@@ -75,5 +75,10 @@ in the Vercel project settings, then `vercel --prod` (or push to `main`).
   stripped) with a dynamically generated OG/Twitter image showing the
   savings figure.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design and trade-offs, and
-[BUILD_LOG.md](BUILD_LOG.md) for the day-by-day build.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design and trade-offs,
+[BUILD_LOG.md](BUILD_LOG.md) for the day-by-day build, [TESTS.md](TESTS.md) for
+the test suite, [PRICING_SOURCES.md](PRICING_SOURCES.md) and
+[MODEL_TIERS.md](MODEL_TIERS.md) for pricing/tier evidence, [PROMPTS.md](PROMPTS.md)
+for the intake prompt, and [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md),
+[METRICS.md](METRICS.md) and [LANDING_COPY.md](LANDING_COPY.md) for the
+go-to-market thinking.
