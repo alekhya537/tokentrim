@@ -2,8 +2,10 @@
 
 Every price in the cost engine, copied from the provider's official pricing
 page. All prices USD per 1M tokens, standard tier, short-context rates unless
-noted. **Checked: 2026-12-22.** Prices will be re-checked before submission
-(27 Dec 2026).
+noted. **Checked: 2026-12-22. Re-checked 2026-12-26** against the official
+OpenAI, Anthropic, Google and Mistral pricing pages below: every catalogue
+price for those four providers matched, no changes needed. DeepSeek and Groq
+prices remain as checked on 2026-12-22.
 
 ## OpenAI
 - GPT-6.3 Astra: input $8.00 / output $40.00 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-22

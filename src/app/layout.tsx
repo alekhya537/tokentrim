@@ -16,6 +16,19 @@ export const metadata: Metadata = {
   title: "TokenTrim by Meterline — find the LLM spend you can cut",
   description:
     "Free LLM cost optimizer: describe your workload and see which cheaper model, prompt cache, or batch discount you are missing. Every price traced to the provider's official pricing page.",
+  openGraph: {
+    title: "TokenTrim by Meterline — find the LLM spend you can cut",
+    description:
+      "Describe your LLM workload and see which cheaper model, prompt cache, or batch discount you are missing. No login needed.",
+    type: "website",
+    siteName: "TokenTrim by Meterline",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TokenTrim by Meterline — find the LLM spend you can cut",
+    description:
+      "Describe your LLM workload and see which cheaper model, prompt cache, or batch discount you are missing. No login needed.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

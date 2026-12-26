@@ -19,7 +19,8 @@ export default function Home() {
       </header>
       <WorkloadForm />
       <footer className="mt-12 border-t border-neutral-200 pt-6 text-sm text-neutral-500 dark:border-neutral-800">
-        Prices checked 22 Dec 2026 against official provider pages. Meterline
+        Prices checked against official provider pages (22 Dec 2026, re-checked
+        26 Dec 2026). Meterline
         committed-capacity saving assumes a flat 20% off list price. No login
         needed; your inputs stay in your browser until you choose to save a
         report.

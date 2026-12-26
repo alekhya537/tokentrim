@@ -1,6 +1,8 @@
 # TokenTrim by Meterline
 
-**Live URL:** _coming on Day 4 (Vercel)_
+**Live URL:** _deployment pending (Vercel) — the app runs end to end locally
+with `npm run dev`; this line is replaced with the deployed URL before
+submission_
 
 TokenTrim is a free LLM cost optimizer for engineers and founders who picked a
 model at launch and never revisited the bill. Describe your workload — model,
@@ -81,4 +83,7 @@ the test suite, [PRICING_SOURCES.md](PRICING_SOURCES.md) and
 [MODEL_TIERS.md](MODEL_TIERS.md) for pricing/tier evidence, [PROMPTS.md](PROMPTS.md)
 for the intake prompt, and [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md),
 [METRICS.md](METRICS.md) and [LANDING_COPY.md](LANDING_COPY.md) for the
-go-to-market thinking.
+go-to-market thinking, [RETRO.md](RETRO.md) for an honest reflection on the
+week (including AI-tool disclosure), and
+[CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) for the customer
+conversation notes.
