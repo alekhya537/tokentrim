@@ -1,8 +1,6 @@
 # TokenTrim by Meterline
 
-**Live URL:** _deployment pending (Vercel) — the app runs end to end locally
-with `npm run dev`; this line is replaced with the deployed URL before
-submission_
+**Live URL:** https://tokentrim-omega-azure.vercel.app/
 
 TokenTrim is a free LLM cost optimizer for engineers and founders who picked a
 model at launch and never revisited the bill. Describe your workload — model,
